@@ -49,6 +49,7 @@ from nanobot.providers.openai_responses.errors import (
 )
 from nanobot.providers.registry import KIMI_K3_MODELS
 from nanobot.providers.request_body import merge_request_body as _deep_merge
+from nanobot.providers.tool_schema import flatten_nullable_types, rejects_nullable_type_unions
 
 if TYPE_CHECKING:
     from openai import AsyncOpenAI as AsyncOpenAIType
@@ -966,6 +967,8 @@ class OpenAICompatProvider(LLMProvider):
                 kwargs.pop("reasoning_effort", None)
 
         if tools:
+            if rejects_nullable_type_unions(model_name):
+                tools = flatten_nullable_types(tools)
             kwargs["tools"] = tools
             kwargs["tool_choice"] = tool_choice or "auto"
 

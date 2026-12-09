@@ -26,6 +26,7 @@ from nanobot.providers.claude_models import (
     model_version_at_least,
 )
 from nanobot.providers.images import prepare_message_images
+from nanobot.providers.tool_schema import flatten_nullable_types, rejects_nullable_type_unions
 
 if TYPE_CHECKING:
     from nanobot.providers.registry import ProviderSpec
@@ -535,6 +536,8 @@ class AnthropicProvider(LLMProvider):
                 for msg in messages
             ]
         system, anthropic_msgs = self._convert_messages(self._sanitize_empty_content(messages))
+        if rejects_nullable_type_unions(model_name):
+            tools = flatten_nullable_types(tools)
         anthropic_tools = self._convert_tools(tools)
 
         if supports_caching:
